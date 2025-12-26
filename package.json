@@ -1,0 +1,35 @@
+{
+  "name": "factory-monitoring-backend",
+  "version": "1.0.0",
+  "description": "A comprehensive backend system for factory monitoring built with Node.js, Express, and MongoDB. Features JWT authentication, role-based access control, and comprehensive reporting capabilities.",
+  "license": "ISC",
+  "author": "Ahmed Elhosiny",
+  "type": "commonjs",
+  "main": "app.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "build": "echo 'Build complete'"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "express-async-errors": "^3.1.1",
+    "joi": "^18.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.3",
+    "nodemailer": "^7.0.10"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "mongodb-memory-server": "^10.3.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.1.4"
+  }
+}
