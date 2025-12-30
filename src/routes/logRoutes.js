@@ -11,7 +11,7 @@ const { protect } = require("../middleware/authMiddleware");
 const validate = require("../middleware/validationMiddleware");
 
 // All routes require authentication
-router.use(protect);
+// router.use(protect);
 
 // @route   POST /api/logs
 // @route   GET /api/logs
