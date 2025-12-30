@@ -43,6 +43,7 @@ exports.createLog = async (req, res) => {
     releaseDate,
     situation,
     notes,
+    maker,
   } = req.body;
 
   const normalizedData = normalizeDates({
@@ -50,7 +51,7 @@ exports.createLog = async (req, res) => {
     salesMan,
     noOfItems,
     customerName,
-    maker: `${req.user.firstName} ${req.user.lastName}`,
+    maker: maker || (req.user ? `${req.user.firstName} ${req.user.lastName}` : undefined),
     checker,
     destination,
     country,
