@@ -8,15 +8,15 @@ const logSchema = new mongoose.Schema(
       required: false,
       trim: true,
     },
-  
+
     rfqNo: {
       type: String,
-      required: [true, "RFQ Number is required"],
+      // required: [true, "RFQ Number is required"],
       trim: true,
     },
     salesMan: {
       type: String,
-      required: [true, "Sales Man is required"],
+      // required: [true, "Sales Man is required"],
       trim: true,
     },
     noOfItems: {
@@ -26,12 +26,12 @@ const logSchema = new mongoose.Schema(
     },
     customerName: {
       type: String,
-      required: [true, "Customer Name is required"],
+      // required: [true, "Customer Name is required"],
       trim: true,
     },
     maker: {
       type: String,
-      required: [true, "Maker is required"],
+      // required: [true, "Maker is required"],
       trim: true,
     },
     checker: {
@@ -41,7 +41,7 @@ const logSchema = new mongoose.Schema(
     destination: {
       type: String,
       enum: ["local", "export"],
-      required: [true, "Destination is required"],
+      // required: [true, "Destination is required"],
     },
     country: {
       type: String,
@@ -84,23 +84,23 @@ const logSchema = new mongoose.Schema(
 // NETWORKDAYS.INTL with option 7 excludes only Friday
 function calculateNetworkDays(startDate, endDate) {
   if (!startDate || !endDate) return 0;
-  
+
   const start = new Date(startDate);
   const end = new Date(endDate);
-  
+
   // Normalize to midnight UTC
   start.setUTCHours(0, 0, 0, 0);
   end.setUTCHours(0, 0, 0, 0);
-  
+
   // If dates are the same, return 0
   if (start.getTime() === end.getTime()) return 0;
-  
+
   let count = 0;
   const currentDate = new Date(start);
-  
+
   // Start from the day AFTER startDate (exclude start date)
   currentDate.setUTCDate(currentDate.getUTCDate() + 1);
-  
+
   while (currentDate <= end) {
     const dayOfWeek = currentDate.getUTCDay();
     // Exclude Friday (5) AND Saturday (6)
@@ -109,7 +109,7 @@ function calculateNetworkDays(startDate, endDate) {
     }
     currentDate.setUTCDate(currentDate.getUTCDate() + 1);
   }
-  
+
   return count;
 }
 
@@ -117,45 +117,44 @@ function calculateNetworkDays(startDate, endDate) {
 logSchema.virtual("waitingInTechnical").get(function () {
   // If no received date, return 0
   if (!this.receivedDate) return 0;
-  
+
   // Helper to normalize dates to UTC midnight
   const normalizeToUTC = (date) => {
     if (!date) return null;
     const d = new Date(date);
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   };
-  
+
   const receivedDate = normalizeToUTC(this.receivedDate);
   const holdDate = normalizeToUTC(this.holdDate);
   const receivedHoldDate = normalizeToUTC(this.receivedHoldDate);
   const releaseDate = normalizeToUTC(this.releaseDate);
-  
+
   let total = 0;
-  
+
   // Add waiting from receivedDate to holdDate
   if (holdDate && receivedDate) {
     total += calculateNetworkDays(receivedDate, holdDate);
   }
-  
+
   // Add waiting from receivedHoldDate to releaseDate
   if (receivedHoldDate && releaseDate) {
     total += calculateNetworkDays(receivedHoldDate, releaseDate);
   }
-  
+
   // If released directly (no hold) and no receivedHoldDate, calculate from receivedDate to releaseDate
   if (releaseDate && !receivedHoldDate && !holdDate) {
     total += calculateNetworkDays(receivedDate, releaseDate);
   }
-  
+
   return total;
 });
 
 // Virtual field for Delay
 logSchema.virtual("delay").get(function () {
   if (!this.receivedDate) return 0;
-  
-  const waitingInTechnical = this.waitingInTechnical;
-  return Math.max(0, waitingInTechnical - 3);
+
+  return this.waitingInTechnical > 3 ? 1 : 0;
 });
 // Set holdDate and releaseDate automatically based on situation changes
 logSchema.pre("save", function (next) {
